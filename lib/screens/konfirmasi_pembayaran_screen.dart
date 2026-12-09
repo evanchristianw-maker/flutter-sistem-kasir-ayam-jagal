@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../config/api_config.dart';
 import '../models/menu_model.dart';
@@ -312,7 +312,7 @@ class _KonfirmasiPembayaranScreenState
           )
         else
           DropdownButtonFormField<int>(
-            value: _selectedBankId,
+            initialValue: _selectedBankId,
             decoration: InputDecoration(
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(9),
@@ -690,3 +690,4 @@ class _KonfirmasiPembayaranScreenState
     );
   }
 }
+

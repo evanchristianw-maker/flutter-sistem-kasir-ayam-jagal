@@ -3,16 +3,14 @@ import 'package:flutter/material.dart';
 import '../models/transaction_model.dart';
 
 class PembayaranBerhasilScreen extends StatelessWidget {
-  // Menentukan warna utama halaman.
   static const Color primaryRed = Color(0xFFCE0000);
   static const Color successGreen = Color(0xFF16834A);
 
-  // Menyimpan data transaksi dari respons Laravel.
   final TransactionModel transaction;
 
   const PembayaranBerhasilScreen({super.key, required this.transaction});
 
-  // Mengubah angka menjadi format mata uang Rupiah.
+  // Format angka menjadi mata uang Rupiah.
   String _formatRupiah(double value) {
     final formatted = value.toInt().toString();
     final result = StringBuffer();
@@ -21,14 +19,13 @@ class PembayaranBerhasilScreen extends StatelessWidget {
       if (i > 0 && (formatted.length - i) % 3 == 0) {
         result.write('.');
       }
-
       result.write(formatted[i]);
     }
 
     return 'Rp$result';
   }
 
-  // Mengubah kode metode pembayaran menjadi nama yang mudah dibaca.
+  // Mengubah kode pembayaran menjadi nama metode.
   String _paymentMethodName(String method) {
     switch (method) {
       case 'tunai':
@@ -42,17 +39,14 @@ class PembayaranBerhasilScreen extends StatelessWidget {
     }
   }
 
-  // Membuat baris informasi transaksi.
+  // Menampilkan satu baris informasi transaksi.
   Widget _buildInfoRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Menampilkan nama informasi.
           Text(label, style: const TextStyle(color: Colors.black54)),
-
-          // Menampilkan nilai informasi.
           Flexible(
             child: Text(
               value,
@@ -67,15 +61,13 @@ class PembayaranBerhasilScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Memeriksa apakah pembayaran transfer masih menunggu konfirmasi.
+    // Transfer dengan status menunggu memerlukan verifikasi kasir.
     final menungguKonfirmasi =
         transaction.metodePembayaran == 'transfer' &&
         transaction.statusPembayaran.toLowerCase().contains('menunggu');
-    return Scaffold(
-      // Menggunakan latar belakang abu-abu muda.
-      backgroundColor: const Color(0xFFF5F5F5),
 
-      // Menampilkan judul halaman sesuai status pembayaran.
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
         title: Text(
           menungguKonfirmasi ? 'Menunggu Konfirmasi' : 'Pembayaran Berhasil',
@@ -85,16 +77,12 @@ class PembayaranBerhasilScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         automaticallyImplyLeading: false,
       ),
-
       body: Center(
         child: ConstrainedBox(
-          // Membatasi lebar bukti transaksi.
           constraints: const BoxConstraints(maxWidth: 600),
-
           child: ListView(
             padding: const EdgeInsets.all(22),
             children: [
-              // Panel utama bukti pembayaran.
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
@@ -102,10 +90,9 @@ class PembayaranBerhasilScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: Colors.grey.shade200),
                 ),
-
                 child: Column(
                   children: [
-                    // Menampilkan ikon sesuai status pembayaran.
+                    // Ikon status pembayaran.
                     Container(
                       width: 76,
                       height: 76,
@@ -125,10 +112,7 @@ class PembayaranBerhasilScreen extends StatelessWidget {
                         size: 55,
                       ),
                     ),
-
                     const SizedBox(height: 17),
-
-                    // Menampilkan judul sesuai status pembayaran.
                     Text(
                       menungguKonfirmasi
                           ? 'Menunggu Konfirmasi Pembayaran'
@@ -139,10 +123,7 @@ class PembayaranBerhasilScreen extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
                     const SizedBox(height: 7),
-
-                    // Menampilkan keterangan sesuai status pembayaran.
                     Text(
                       menungguKonfirmasi
                           ? 'Transaksi berhasil dibuat. Silakan tunggu kasir memverifikasi pembayaran Anda.'
@@ -153,10 +134,9 @@ class PembayaranBerhasilScreen extends StatelessWidget {
                         fontSize: 13,
                       ),
                     ),
-
                     const SizedBox(height: 25),
 
-                    // Menampilkan total pembayaran.
+                    // Total pembayaran.
                     Text(
                       _formatRupiah(transaction.totalHarga),
                       style: const TextStyle(
@@ -165,30 +145,25 @@ class PembayaranBerhasilScreen extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
                     const SizedBox(height: 24),
-
                     const Divider(),
 
-                    // Menampilkan nomor dan informasi transaksi.
+                    // Informasi transaksi.
                     _buildInfoRow(
                       'Nomor Transaksi',
                       transaction.nomorTransaksi,
                     ),
-
                     _buildInfoRow(
                       'Metode Pembayaran',
                       _paymentMethodName(transaction.metodePembayaran),
                     ),
-
                     _buildInfoRow('Status Transaksi', transaction.status),
-
                     _buildInfoRow(
                       'Status Pembayaran',
                       transaction.statusPembayaran,
                     ),
 
-                    // Menampilkan uang tunai dan kembalian jika tunai.
+                    // Detail uang tunai hanya untuk pembayaran tunai.
                     if (transaction.metodePembayaran == 'tunai') ...[
                       _buildInfoRow(
                         'Uang Dibayarkan',
@@ -201,8 +176,6 @@ class PembayaranBerhasilScreen extends StatelessWidget {
                     ],
 
                     const Divider(height: 28),
-
-                    // Judul daftar produk yang dibeli.
                     const Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
@@ -213,17 +186,15 @@ class PembayaranBerhasilScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 14),
 
-                    // Menampilkan seluruh detail menu transaksi.
+                    // Daftar menu dan subtotal setiap produk.
                     ...transaction.details.map((detail) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 13),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Menampilkan nama menu dan jumlah.
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -245,8 +216,6 @@ class PembayaranBerhasilScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-
-                            // Menampilkan subtotal setiap menu.
                             Text(
                               _formatRupiah(detail.subtotal),
                               style: const TextStyle(
@@ -260,7 +229,7 @@ class PembayaranBerhasilScreen extends StatelessWidget {
 
                     const Divider(height: 25),
 
-                    // Menampilkan total akhir transaksi.
+                    // Total akhir transaksi.
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -284,17 +253,13 @@ class PembayaranBerhasilScreen extends StatelessWidget {
                   ],
                 ),
               ),
-
               const SizedBox(height: 20),
 
-              // Tombol untuk kembali ke halaman sebelumnya.
+              // Kembali ke halaman kasir.
               SizedBox(
                 height: 48,
                 child: ElevatedButton.icon(
-                  onPressed: () {
-                    // Kembali ke halaman kasir dan memberi tanda transaksi berhasil.
-                    Navigator.pop(context, true);
-                  },
+                  onPressed: () => Navigator.pop(context, true),
                   icon: const Icon(Icons.arrow_back),
                   label: const Text('Kembali ke Kasir'),
                   style: ElevatedButton.styleFrom(
