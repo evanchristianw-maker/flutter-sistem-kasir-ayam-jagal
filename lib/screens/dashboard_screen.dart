@@ -5,6 +5,8 @@ import '../models/user_model.dart';
 import '../services/auth_service.dart';
 import '../services/dashboard_service.dart';
 import 'laporan_screen.dart';
+import 'laporan_keuangan_screen.dart';
+import 'rekening_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final UserModel user;
@@ -266,23 +268,55 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ],
   );
 
-  // Navigasi antarhalaman.
+
+  // Mengatur navigasi berdasarkan menu yang dipilih Admin.
   void navigateToTab(int index) {
+    // Jika Dashboard dipilih, tetap berada di halaman utama.
     if (index == 0) return;
 
-    if (index == 2) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => LaporanScreen(user: widget.user),
-        ),
-      );
-      return;
-    }
+    // Menentukan halaman berdasarkan menu navigasi.
+    switch (index) {
+      case 2:
+        // Membuka halaman laporan penjualan.
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => LaporanScreen(user: widget.user),
+          ),
+        );
+        break;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Halaman ${tabs[index].$3} belum tersedia')),
-    );
+      case 3:
+        // Membuka halaman laporan keuangan.
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const LaporanKeuanganScreen(),
+          ),
+        );
+        break;
+
+      case 4:
+        // Membuka halaman pengelolaan rekening bank.
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const RekeningScreen(),
+          ),
+        );
+        break;
+
+      default:
+        // Memberikan informasi jika halaman belum tersedia.
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Halaman ${tabs[index].$3} belum tersedia',
+            ),
+          ),
+        );
+        break;
+    }
   }
 
   @override
