@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'screens/dashboard_screen.dart';
 import 'config/app_routes.dart';
 import 'models/user_model.dart';
 import 'screens/login_screen.dart';
@@ -47,8 +48,15 @@ class MyApp extends StatelessWidget {
               builder: (_) => LocationScreen(user: user),
             );
 
-          // Menampilkan halaman tujuan Admin atau Kasir.
+          /// Menampilkan Dashboard Admin setelah login dan pengaturan lokasi.
           case AppRoutes.admin:
+            final user = settings.arguments as UserModel;
+
+            return MaterialPageRoute(
+              builder: (_) => DashboardScreen(user: user),
+            );
+
+          // Menampilkan halaman sementara untuk Kasir.
           case AppRoutes.kasir:
             final user = settings.arguments as UserModel;
 
