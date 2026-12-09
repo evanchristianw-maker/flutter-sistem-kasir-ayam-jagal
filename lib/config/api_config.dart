@@ -1,6 +1,5 @@
 ﻿// Class untuk menyimpan alamat endpoint API Laravel.
 class ApiConfig {
-  // Constructor privat agar class tidak dibuat menjadi objek.
   ApiConfig._();
 
   // Alamat utama backend Laravel.
@@ -13,20 +12,21 @@ class ApiConfig {
   // Batas waktu maksimal setiap request API.
   static const Duration timeout = Duration(seconds: 20);
 
-  // Endpoint untuk autentikasi pengguna.
+  // Endpoint autentikasi pengguna.
   static String get login => '$baseUrl/login';
   static String get user => '$baseUrl/user';
   static String get logout => '$baseUrl/logout';
 
-  // Endpoint untuk data menu dan rekening yang digunakan Kasir.
+  // Endpoint menu dan rekening untuk Kasir.
   static String get menu => '$baseUrl/menu';
+  static String get adminMenus => '$baseUrl/admin/menus';
   static String get rekeningBank => '$baseUrl/rekening-bank';
 
   // Endpoint khusus Admin untuk mengelola rekening bank.
   static String get adminRekeningBank =>
       '$baseUrl/admin/rekening-bank';
 
-  // Endpoint untuk mengambil laporan keuangan.
+  // Endpoint laporan keuangan.
   static String get laporanKeuangan =>
       '$baseUrl/laporan/keuangan';
 

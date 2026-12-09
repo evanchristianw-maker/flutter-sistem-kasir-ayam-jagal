@@ -8,8 +8,6 @@ class ApiService {
   Map<String, String> _headers(String? token) => {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-
-        // Token digunakan Laravel Sanctum untuk memeriksa autentikasi.
         if (token != null) 'Authorization': 'Bearer $token',
       };
 
@@ -35,8 +33,6 @@ class ApiService {
         .post(
           Uri.parse(endpoint),
           headers: _headers(token),
-
-          // Mengubah data Map menjadi format JSON.
           body: jsonEncode(body ?? {}),
         )
         .timeout(ApiConfig.timeout);
@@ -44,7 +40,7 @@ class ApiService {
     return _handleResponse(response);
   }
 
-  // Memperbarui data yang sudah tersimpan menggunakan PUT.
+  // Memperbarui data menggunakan metode PUT.
   Future<Map<String, dynamic>> put(
     String endpoint, {
     Map<String, dynamic>? body,
@@ -76,10 +72,15 @@ class ApiService {
   // Mengubah status data menggunakan metode PATCH.
   Future<Map<String, dynamic>> patch(
     String endpoint, {
+    Map<String, dynamic>? body,
     String? token,
   }) async {
     final response = await http
-        .patch(Uri.parse(endpoint), headers: _headers(token))
+        .patch(
+          Uri.parse(endpoint),
+          headers: _headers(token),
+          body: jsonEncode(body ?? {}),
+        )
         .timeout(ApiConfig.timeout);
 
     return _handleResponse(response);

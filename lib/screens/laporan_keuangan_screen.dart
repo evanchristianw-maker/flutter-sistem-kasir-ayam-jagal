@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../config/api_config.dart';
+import '../models/user_model.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
+import 'dashboard_screen.dart';
 import 'rekening_screen.dart';
 
+
 class LaporanKeuanganScreen extends StatefulWidget {
-  const LaporanKeuanganScreen({super.key});
+  final UserModel user;
+
+  const LaporanKeuanganScreen({
+    super.key,
+    required this.user,
+  });
 
   @override
   State<LaporanKeuanganScreen> createState() =>
@@ -113,31 +121,36 @@ class _LaporanKeuanganScreenState extends State<LaporanKeuanganScreen> {
     // Tetap berada di halaman Keuangan.
     if (index == 3) return;
 
-    // Membuka halaman Rekening Bank.
+    // Berpindah ke halaman Rekening.
     if (index == 4) {
-      Navigator.push(
+      Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (context) => const RekeningScreen(),
+        PageRouteBuilder(
+          transitionDuration: Duration.zero,
+          reverseTransitionDuration: Duration.zero,
+          pageBuilder: (context, animation, secondaryAnimation) => RekeningScreen(
+            user: widget.user,
+          ),
         ),
       );
       return;
     }
 
-    // Kembali ke halaman sebelumnya.
-    if (index == 0) {
-      Navigator.pop(context);
-      return;
-    }
-
-    // Menu lainnya belum dihubungkan.
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Halaman ${tabs[index].$3} belum dihubungkan.',
+    // Berpindah ke Dashboard, Menu, atau Penjualan.
+    if (index >= 0 && index <= 2) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        PageRouteBuilder(
+          transitionDuration: Duration.zero,
+          reverseTransitionDuration: Duration.zero,
+          pageBuilder: (context, animation, secondaryAnimation) => DashboardScreen(
+            user: widget.user,
+            initialSelectedIndex: index,
+          ),
         ),
-      ),
-    );
+        (route) => false,
+      );
+    }
   }
 
   // Membuat kartu ringkasan keuangan.

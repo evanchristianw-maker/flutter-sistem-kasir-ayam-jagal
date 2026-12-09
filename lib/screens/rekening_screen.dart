@@ -3,10 +3,17 @@ import 'package:flutter/material.dart';
 import '../config/api_config.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
+import 'dashboard_screen.dart';
 import 'laporan_keuangan_screen.dart';
+import '../models/user_model.dart';
 
 class RekeningScreen extends StatefulWidget {
-  const RekeningScreen({super.key});
+  final UserModel user;
+
+  const RekeningScreen({
+    super.key,
+    required this.user,
+  });
 
   @override
   State<RekeningScreen> createState() => _RekeningScreenState();
@@ -84,26 +91,36 @@ class _RekeningScreenState extends State<RekeningScreen> {
     // Tetap berada di halaman Rekening.
     if (index == 4) return;
 
-    // Membuka halaman Laporan Keuangan.
+    // Berpindah ke halaman Laporan Keuangan.
     if (index == 3) {
-      Navigator.push(
+      Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (context) => const LaporanKeuanganScreen(),
+        PageRouteBuilder(
+          transitionDuration: Duration.zero,
+          reverseTransitionDuration: Duration.zero,
+          pageBuilder: (context, animation, secondaryAnimation) => LaporanKeuanganScreen(
+            user: widget.user,
+          ),
         ),
       );
       return;
     }
 
-    // Menu lainnya akan dihubungkan kemudian.
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Halaman ${tabs[index].$3} belum dihubungkan.',
+    // Berpindah ke Dashboard, Menu, atau Penjualan.
+    if (index >= 0 && index <= 2) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        PageRouteBuilder(
+          transitionDuration: Duration.zero,
+          reverseTransitionDuration: Duration.zero,
+          pageBuilder: (context, animation, secondaryAnimation) => DashboardScreen(
+            user: widget.user,
+            initialSelectedIndex: index,
+          ),
         ),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+        (route) => false,
+      );
+    }
   }
 
   // Menampilkan dialog tambah atau edit rekening.
