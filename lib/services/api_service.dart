@@ -1,11 +1,29 @@
 import 'dart:convert';
-
 import 'package:http/http.dart' as http;
-
 import '../config/api_config.dart';
 
+// Service untuk menangani komunikasi HTTP dengan backend Laravel.
 class ApiService {
-  // Mengirim data baru ke server.
+  // Membuat header request dan menyertakan token jika tersedia.
+  Map<String, String> _headers(String? token) => {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+      };
+
+  // Mengambil data dari server menggunakan metode GET.
+  Future<Map<String, dynamic>> get(
+    String endpoint, {
+    String? token,
+  }) async {
+    final response = await http
+        .get(Uri.parse(endpoint), headers: _headers(token))
+        .timeout(ApiConfig.timeout);
+
+    return _handleResponse(response);
+  }
+
+  // Mengirim data baru ke server menggunakan metode POST.
   Future<Map<String, dynamic>> post(
     String endpoint, {
     Map<String, dynamic>? body,
@@ -22,33 +40,36 @@ class ApiService {
     return _handleResponse(response);
   }
 
-  // Mengambil data dari server.
-  Future<Map<String, dynamic>> get(String endpoint, {String? token}) async {
-    final response = await http
-        .get(Uri.parse(endpoint), headers: _headers(token))
-        .timeout(ApiConfig.timeout);
-
-    return _handleResponse(response);
-  }
-
-  // Memperbarui seluruh data menu.
+  // Memperbarui data menggunakan metode PUT.
   Future<Map<String, dynamic>> put(
     String endpoint, {
-    required Map<String, dynamic> body,
+    Map<String, dynamic>? body,
     String? token,
   }) async {
     final response = await http
         .put(
           Uri.parse(endpoint),
           headers: _headers(token),
-          body: jsonEncode(body),
+          body: jsonEncode(body ?? {}),
         )
         .timeout(ApiConfig.timeout);
 
     return _handleResponse(response);
   }
 
-  // Memperbarui status menu.
+  // Menghapus data melalui endpoint DELETE.
+  Future<Map<String, dynamic>> delete(
+    String endpoint, {
+    String? token,
+  }) async {
+    final response = await http
+        .delete(Uri.parse(endpoint), headers: _headers(token))
+        .timeout(ApiConfig.timeout);
+
+    return _handleResponse(response);
+  }
+
+  // Mengubah status data menggunakan metode PATCH.
   Future<Map<String, dynamic>> patch(
     String endpoint, {
     Map<String, dynamic>? body,
@@ -65,26 +86,11 @@ class ApiService {
     return _handleResponse(response);
   }
 
-  // Menghapus data menu.
-  Future<Map<String, dynamic>> delete(String endpoint, {String? token}) async {
-    final response = await http
-        .delete(Uri.parse(endpoint), headers: _headers(token))
-        .timeout(ApiConfig.timeout);
-
-    return _handleResponse(response);
-  }
-
-  // Menyiapkan header JSON dan autentikasi Sanctum.
-  Map<String, String> _headers(String? token) => {
-    'Accept': 'application/json',
-    'Content-Type': 'application/json',
-    if (token != null) 'Authorization': 'Bearer $token',
-  };
-
-  // Memeriksa respons HTTP dari Laravel.
+  // Memeriksa dan mengolah respons yang dikirim oleh server.
   Map<String, dynamic> _handleResponse(http.Response response) {
     dynamic decoded;
 
+    // Mengubah respons JSON menjadi objek Dart.
     try {
       decoded = jsonDecode(response.body);
     } catch (_) {
@@ -93,15 +99,30 @@ class ApiService {
       );
     }
 
+    // Memastikan respons berbentuk objek JSON.
     if (decoded is! Map<String, dynamic>) {
       throw Exception('Format respons server tidak valid.');
     }
 
+    // Menangani respons error dari backend.
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final message = decoded['message'] ?? 'HTTP ${response.statusCode}';
-      throw Exception(message);
+      final errors = decoded['errors'];
+
+      // Mengambil pesan validasi jika backend mengirimkannya.
+      if (errors is Map) {
+        final messages = errors.values
+            .expand((value) => value is List ? value : [value])
+            .join('\n');
+
+        throw Exception(messages);
+      }
+
+      throw Exception(
+        decoded['message'] ?? 'HTTP ${response.statusCode}',
+      );
     }
 
+    // Mengembalikan data jika request berhasil.
     return decoded;
   }
 }

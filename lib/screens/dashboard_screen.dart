@@ -6,11 +6,19 @@ import '../services/auth_service.dart';
 import '../services/dashboard_service.dart';
 import 'laporan_screen.dart';
 import 'kelola_menu_screen.dart';
+import 'laporan_keuangan_screen.dart';
+import 'rekening_screen.dart';
+
 
 class DashboardScreen extends StatefulWidget {
   final UserModel user;
+  final int initialSelectedIndex;
 
-  const DashboardScreen({super.key, required this.user});
+  const DashboardScreen({
+    super.key,
+    required this.user,
+    this.initialSelectedIndex = 0,
+  });
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -26,7 +34,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   late Future<Map<String, dynamic>> data;
 
   // Menyimpan tab aktif pada navigasi bawah.
-  int selectedIndex = 0;
+  late int selectedIndex;
 
   static const tabs = [
     (Icons.home_outlined, Icons.home, 'Dashboard'),
@@ -39,6 +47,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
+    selectedIndex = widget.initialSelectedIndex;
     data = service.fetchDashboard();
   }
 
@@ -270,9 +279,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ],
   );
 
-  // Mengatur perpindahan antarhalaman melalui satu navigasi utama.
+  // Mengatur navigasi berdasarkan menu yang dipilih Admin.
   void navigateToTab(int index) {
-    // Dashboard, Menu, dan Penjualan merupakan tab utama.
+    // Dashboard, Menu, dan Penjualan menggunakan tab utama.
     if (index >= 0 && index <= 2) {
       if (selectedIndex == index) return;
 
@@ -282,10 +291,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return;
     }
 
-    // Tab lain belum tersedia.
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Halaman ${tabs[index].$3} belum tersedia')),
-    );
+    // Membuka laporan keuangan.
+    if (index == 3) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => LaporanKeuanganScreen(
+            user: widget.user,
+          ),
+        ),
+      );
+      return;
+    }
+
+    // Membuka pengelolaan rekening bank.
+    if (index == 4) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => RekeningScreen(
+            user: widget.user,
+          ),
+        ),
+      );
+    }
   }
 
   @override
