@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../config/app_routes.dart';
+
 import '../models/menu_model.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
@@ -168,9 +170,60 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
     });
   }
 
+  // Mengakhiri sesi kasir dan kembali ke halaman login.
+  Future<void> _logout() async {
+    // Menampilkan dialog konfirmasi sebelum pengguna keluar.
+    final konfirmasi = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Konfirmasi Logout'),
+
+        // Memberikan informasi kepada pengguna.
+        content: const Text('Apakah kamu yakin ingin keluar dari akun Kasir?'),
+
+        actions: [
+          // Tombol Batal untuk menutup dialog tanpa logout.
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+
+          // Tombol Logout untuk menyetujui proses keluar.
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+
+            // Menggunakan warna merah sesuai tema aplikasi.
+            style: FilledButton.styleFrom(backgroundColor: primaryRed),
+            child: const Text('Ya, Logout'),
+          ),
+        ],
+      ),
+    );
+
+    // Menghentikan proses jika pengguna memilih Batal.
+    if (konfirmasi != true) return;
+
+    try {
+      // Memanggil AuthService untuk logout dari backend
+      // sekaligus menghapus token dan sesi lokal.
+      await _authService.logout();
+    } catch (_) {
+      // AuthService tetap menghapus sesi lokal melalui finally,
+      // meskipun permintaan logout ke backend mengalami kegagalan.
+    }
+
+    // Memastikan halaman masih aktif sebelum melakukan navigasi.
+    if (!mounted) return;
+
+    // Mengarahkan pengguna ke halaman Login.
+    // Seluruh riwayat navigasi sebelumnya dihapus.
+    Navigator.of(context)
+        .pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
+  }
   // Membuat header merah dengan konten yang sejajar di tengah halaman.
 
   // Membuat header aplikasi dengan logo di kiri dan profil kasir di kanan.
+  // Membuat header aplikasi dengan profil kasir dan dropdown logout.
   Widget _buildHeader() {
     return Container(
       // Menentukan tinggi header.
@@ -179,13 +232,13 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
       // Menggunakan warna merah utama aplikasi.
       color: primaryRed,
 
-      // Memberikan jarak dari tepi kiri dan kanan layar.
+      // Mengatur jarak konten dari tepi layar.
       padding: const EdgeInsets.symmetric(horizontal: 28),
 
-      // Menyusun seluruh elemen header secara horizontal.
+      // Menyusun logo dan profil secara horizontal.
       child: Row(
         children: [
-          // Menampilkan logo Ayam Jagal dari aset lokal Flutter.
+          // Logo aplikasi Ayam Jagal.
           Image.asset(
             'assets/images/logo_ayam_jagal.png',
             width: 48,
@@ -195,7 +248,7 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
 
           const SizedBox(width: 12),
 
-          // Menampilkan nama dan identitas aplikasi.
+          // Nama dan identitas aplikasi.
           const Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,45 +273,127 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
             ],
           ),
 
-          // Mengisi ruang kosong agar profil berada di ujung kanan.
+          // Mendorong profil ke sisi kanan header.
           const Spacer(),
 
-          // Menampilkan tombol notifikasi.
-          IconButton(
-            onPressed: () {
-              // Aksi notifikasi dapat ditambahkan kemudian.
+          // Dropdown profil kasir dan menu logout.
+          PopupMenuButton<int>(
+            // Mengatur bentuk dan warna dropdown.
+            color: const Color(0xFFFFF5F3),
+            surfaceTintColor: Colors.transparent,
+            elevation: 5,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+
+            // Menentukan lebar minimum dropdown.
+            constraints: const BoxConstraints(minWidth: 250, maxWidth: 280),
+
+            // Menjalankan logout ketika menu dipilih.
+            onSelected: (value) {
+              if (value == 1) {
+                _logout();
+              }
             },
-            tooltip: 'Notifikasi',
-            icon: const Icon(
-              Icons.notifications_none,
-              color: Colors.white,
-              size: 26,
+
+            // Isi dropdown ketika profil diklik.
+            itemBuilder: (context) => [
+              // Bagian identitas pengguna.
+              PopupMenuItem<int>(
+                enabled: false,
+                height: 76,
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 20,
+                      backgroundColor: Color(0xFFFCE4E4),
+                      child: Icon(Icons.person, color: primaryRed, size: 24),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.user.namaLengkap,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF292929),
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          const Text(
+                            'Kasir',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Garis pemisah identitas dan menu.
+              const PopupMenuDivider(height: 1),
+
+              // Menu untuk mengakhiri sesi pengguna.
+              PopupMenuItem<int>(
+                value: 1,
+                height: 56,
+                child: Row(
+                  children: [
+                    const Icon(Icons.logout, color: primaryRed, size: 21),
+                    const SizedBox(width: 12),
+                    const Text(
+                      'Logout',
+                      style: TextStyle(
+                        color: primaryRed,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+
+            // Tampilan profil sebelum dropdown dibuka.
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Nama kasir yang sedang login.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 150),
+                  child: Text(
+                    widget.user.namaLengkap,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 14),
+
+                // Ikon profil kasir.
+                const CircleAvatar(
+                  radius: 19,
+                  backgroundColor: Colors.white,
+                  child: Icon(Icons.person, color: primaryRed, size: 23),
+                ),
+              ],
             ),
           ),
-
-          const SizedBox(width: 12),
-
-          // Menampilkan ikon profil kasir.
-          const CircleAvatar(
-            radius: 19,
-            backgroundColor: Colors.white,
-            child: Icon(Icons.person, color: primaryRed, size: 23),
-          ),
-
-          const SizedBox(width: 10),
-
-          // Menampilkan nama kasir yang sedang login.
-          Text(
-            widget.user.namaLengkap,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
-            ),
-          ),
-
-          const SizedBox(width: 8),
         ],
       ),
     );
@@ -477,8 +612,39 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
 
     final menus = _filteredMenus;
 
+    // Bedakan database kosong dengan pencarian tanpa hasil.
     if (menus.isEmpty) {
-      return const Center(child: Text('Menu tidak ditemukan.'));
+      final databaseKosong = _menus.isEmpty;
+
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              databaseKosong
+                  ? Icons.restaurant_menu_outlined
+                  : Icons.search_off_outlined,
+              size: 48,
+              color: Colors.black26,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              databaseKosong
+                  ? 'Belum ada menu tersedia'
+                  : 'Menu tidak ditemukan',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              databaseKosong
+                  ? 'Silakan tunggu Admin menambahkan menu.'
+                  : 'Coba gunakan kata kunci lain.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.black54),
+            ),
+          ],
+        ),
+      );
     }
 
     return LayoutBuilder(
@@ -811,7 +977,6 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
   }
 
   @override
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       // Menggunakan latar belakang abu-abu muda.
@@ -875,40 +1040,40 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
                                   Expanded(flex: 4, child: _buildCart()),
                                 ],
                               )
-                            // Susunan vertikal untuk layar yang lebih kecil.
-                            : Column(
-                                children: [
-                                  // Panel daftar menu.
-                                  Expanded(
-                                    flex: 6,
-                                    child: Container(
-                                      padding: const EdgeInsets.all(16),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(
-                                          color: Colors.grey.shade200,
+                            // Layout vertikal dengan scroll untuk layar kecil.
+                            : SingleChildScrollView(
+                                child: Column(
+                                  children: [
+                                    // Panel daftar menu.
+                                    SizedBox(
+                                      height: 460,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(16),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            14,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.grey.shade200,
+                                          ),
+                                        ),
+                                        child: Column(
+                                          children: [
+                                            _buildMenuHeader(),
+                                            const SizedBox(height: 8),
+                                            Expanded(child: _buildMenuList()),
+                                          ],
                                         ),
                                       ),
-                                      child: Column(
-                                        children: [
-                                          // Bagian pencarian dan filter.
-                                          _buildMenuHeader(),
-
-                                          const SizedBox(height: 8),
-
-                                          // Daftar menu.
-                                          Expanded(child: _buildMenuList()),
-                                        ],
-                                      ),
                                     ),
-                                  ),
 
-                                  const SizedBox(height: 14),
+                                    const SizedBox(height: 14),
 
-                                  // Keranjang pada bagian bawah.
-                                  Expanded(flex: 4, child: _buildCart()),
-                                ],
+                                    // Ruang keranjang dibuat cukup untuk ringkasan dan tombol.
+                                    SizedBox(height: 500, child: _buildCart()),
+                                  ],
+                                ),
                               ),
                       ),
                     ),
