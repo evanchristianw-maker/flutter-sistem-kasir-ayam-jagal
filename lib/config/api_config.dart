@@ -3,7 +3,7 @@ class ApiConfig {
 
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000/api',
+    defaultValue: 'http://127.0.0.1:8000/api',
   );
 
   static const Duration timeout = Duration(seconds: 20);
@@ -11,4 +11,7 @@ class ApiConfig {
   static String get login => '$baseUrl/login';
   static String get user => '$baseUrl/user';
   static String get logout => '$baseUrl/logout';
+  static String get menu => '$baseUrl/menu';
+  static String get rekeningBank => '$baseUrl/rekening-bank';
+  static String get transaksi => '$baseUrl/transaksi';
 }

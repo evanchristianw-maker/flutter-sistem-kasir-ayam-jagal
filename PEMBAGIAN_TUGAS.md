@@ -32,8 +32,8 @@ Dokumen ini berisi pembagian tanggung jawab setiap anggota kelompok dalam pengem
 
 ### Jobdesk
 
-- [ ] Konfirmasi Pembayaran (Kasir)
-- [ ] Pembayaran Berhasil (Kasir)
+- [x] Konfirmasi Pembayaran (Kasir)
+- [x] Pembayaran Berhasil (Kasir)
 
 ### File Dart
 

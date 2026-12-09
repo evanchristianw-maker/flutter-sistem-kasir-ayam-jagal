@@ -36,7 +36,15 @@ class ApiService {
   };
 
   Map<String, dynamic> _handleResponse(http.Response response) {
-    final dynamic decoded = jsonDecode(response.body);
+    dynamic decoded;
+
+    try {
+      decoded = jsonDecode(response.body);
+    } catch (_) {
+      throw Exception(
+        'Respons server tidak valid. HTTP ${response.statusCode}',
+      );
+    }
 
     if (decoded is! Map<String, dynamic>) {
       throw Exception('Format respons server tidak valid.');

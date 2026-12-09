@@ -5,6 +5,7 @@ import 'models/user_model.dart';
 import 'screens/login_screen.dart';
 import 'screens/location_screen.dart';
 import 'services/auth_service.dart';
+import 'screens/transaksi_screen.dart';
 
 // Class utama yang mengatur tampilan dan navigasi aplikasi.
 class MyApp extends StatelessWidget {
@@ -49,11 +50,17 @@ class MyApp extends StatelessWidget {
 
           // Menampilkan halaman tujuan Admin atau Kasir.
           case AppRoutes.admin:
-          case AppRoutes.kasir:
             final user = settings.arguments as UserModel;
 
             return MaterialPageRoute(
               builder: (_) => RoleLandingScreen(user: user),
+            );
+
+          case AppRoutes.kasir:
+            final user = settings.arguments as UserModel;
+
+            return MaterialPageRoute(
+              builder: (_) => TransaksiScreen(user: user),
             );
 
           // Mengarahkan route yang tidak dikenal ke halaman login.
