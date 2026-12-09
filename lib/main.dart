@@ -1,17 +1,14 @@
-import 'package:material_ui/material_ui.dart';
+// Mengimpor library utama Flutter.
+import 'package:flutter/material.dart';
 
+// Mengimpor konfigurasi utama aplikasi.
+import 'app.dart';
+
+// Fungsi utama yang pertama kali dijalankan oleh Flutter.
 void main() {
+  // Memastikan binding Flutter sudah siap sebelum menjalankan aplikasi.
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Menjalankan aplikasi dengan MyApp sebagai widget utama.
   runApp(const MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(body: SizedBox.expand()),
-    );
-  }
 }
