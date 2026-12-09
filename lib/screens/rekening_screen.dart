@@ -10,10 +10,7 @@ import '../models/user_model.dart';
 class RekeningScreen extends StatefulWidget {
   final UserModel user;
 
-  const RekeningScreen({
-    super.key,
-    required this.user,
-  });
+  const RekeningScreen({super.key, required this.user});
 
   @override
   State<RekeningScreen> createState() => _RekeningScreenState();
@@ -65,9 +62,7 @@ class _RekeningScreenState extends State<RekeningScreen> {
       );
 
       if (result['success'] != true) {
-        throw Exception(
-          result['message'] ?? 'Gagal mengambil rekening.',
-        );
+        throw Exception(result['message'] ?? 'Gagal mengambil rekening.');
       }
 
       if (!mounted) return;
@@ -98,9 +93,8 @@ class _RekeningScreenState extends State<RekeningScreen> {
         PageRouteBuilder(
           transitionDuration: Duration.zero,
           reverseTransitionDuration: Duration.zero,
-          pageBuilder: (context, animation, secondaryAnimation) => LaporanKeuanganScreen(
-            user: widget.user,
-          ),
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              LaporanKeuanganScreen(user: widget.user),
         ),
       );
       return;
@@ -113,10 +107,8 @@ class _RekeningScreenState extends State<RekeningScreen> {
         PageRouteBuilder(
           transitionDuration: Duration.zero,
           reverseTransitionDuration: Duration.zero,
-          pageBuilder: (context, animation, secondaryAnimation) => DashboardScreen(
-            user: widget.user,
-            initialSelectedIndex: index,
-          ),
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              DashboardScreen(user: widget.user, initialSelectedIndex: index),
         ),
         (route) => false,
       );
@@ -125,116 +117,12 @@ class _RekeningScreenState extends State<RekeningScreen> {
 
   // Menampilkan dialog tambah atau edit rekening.
   Future<void> formRekening({Map<String, dynamic>? item}) async {
-    final bank = TextEditingController(
-      text: item?['nama_bank']?.toString() ?? '',
-    );
-
-    final nomor = TextEditingController(
-      text: item?['nomor_rekening']?.toString() ?? '',
-    );
-
-    final nama = TextEditingController(
-      text: item?['atas_nama']?.toString() ?? '',
-    );
-
-    final formKey = GlobalKey<FormState>();
-
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-        ),
-        title: Text(
-          item == null ? 'Tambah Rekening' : 'Edit Rekening',
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
-        ),
-        content: Form(
-          key: formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField(
-                  controller: bank,
-                  decoration: inputDecoration(
-                    'Nama Bank',
-                    Icons.account_balance_outlined,
-                  ),
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty
-                          ? 'Nama bank wajib diisi'
-                          : null,
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: nomor,
-                  keyboardType: TextInputType.number,
-                  decoration: inputDecoration(
-                    'Nomor Rekening',
-                    Icons.credit_card_outlined,
-                  ),
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty
-                          ? 'Nomor rekening wajib diisi'
-                          : null,
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: nama,
-                  decoration: inputDecoration(
-                    'Atas Nama',
-                    Icons.person_outline,
-                  ),
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty
-                          ? 'Nama pemilik wajib diisi'
-                          : null,
-                ),
-              ],
-            ),
-          ),
-        ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text(
-              'Batal',
-              style: TextStyle(color: muted),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (!formKey.currentState!.validate()) return;
-
-              Navigator.pop(dialogContext, {
-                'nama_bank': bank.text.trim(),
-                'nomor_rekening': nomor.text.trim(),
-                'atas_nama': nama.text.trim(),
-              });
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: red,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(9),
-              ),
-            ),
-            child: const Text('Simpan'),
-          ),
-        ],
-      ),
+      builder: (_) => _FormRekeningDialog(item: item),
     );
 
-    bank.dispose();
-    nomor.dispose();
-    nama.dispose();
-
-    if (result == null) return;
+    if (!mounted || result == null) return;
 
     try {
       final authToken = await token;
@@ -313,23 +201,16 @@ class _RekeningScreenState extends State<RekeningScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: const Text(
           'Hapus Rekening',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        content: Text(
-          'Yakin ingin menghapus rekening ${item['nama_bank']}?',
-        ),
+        content: Text('Yakin ingin menghapus rekening ${item['nama_bank']}?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text(
-              'Batal',
-              style: TextStyle(color: muted),
-            ),
+            child: const Text('Batal', style: TextStyle(color: muted)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -362,18 +243,14 @@ class _RekeningScreenState extends State<RekeningScreen> {
   }
 
   // Memeriksa status aktif rekening.
-  bool isActive(dynamic value) =>
-      value == true || value == 1 || value == '1';
+  bool isActive(dynamic value) => value == true || value == 1 || value == '1';
 
   // Menampilkan notifikasi.
   void showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
   }
 
@@ -386,11 +263,7 @@ class _RekeningScreenState extends State<RekeningScreen> {
   }) {
     return Text(
       value,
-      style: TextStyle(
-        fontSize: size,
-        color: color,
-        fontWeight: weight,
-      ),
+      style: TextStyle(fontSize: size, color: color, fontWeight: weight),
     );
   }
 
@@ -417,11 +290,7 @@ class _RekeningScreenState extends State<RekeningScreen> {
                   color: const Color(0xFFFEE4E2),
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(
-                  Icons.account_balance,
-                  color: red,
-                  size: 23,
-                ),
+                child: const Icon(Icons.account_balance, color: red, size: 23),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -434,11 +303,7 @@ class _RekeningScreenState extends State<RekeningScreen> {
                       weight: FontWeight.bold,
                     ),
                     const SizedBox(height: 4),
-                    text(
-                      'Rekening Bank',
-                      10,
-                      color: muted,
-                    ),
+                    text('Rekening Bank', 10, color: muted),
                   ],
                 ),
               ),
@@ -456,9 +321,7 @@ class _RekeningScreenState extends State<RekeningScreen> {
                 child: text(
                   active ? 'Aktif' : 'Nonaktif',
                   10,
-                  color: active
-                      ? const Color(0xFF027A48)
-                      : muted,
+                  color: active ? const Color(0xFF027A48) : muted,
                   weight: FontWeight.w600,
                 ),
               ),
@@ -499,8 +362,7 @@ class _RekeningScreenState extends State<RekeningScreen> {
                     style: const TextStyle(fontSize: 11),
                   ),
                   style: TextButton.styleFrom(
-                    foregroundColor:
-                        active ? muted : const Color(0xFF027A48),
+                    foregroundColor: active ? muted : const Color(0xFF027A48),
                   ),
                 ),
               ),
@@ -516,11 +378,7 @@ class _RekeningScreenState extends State<RekeningScreen> {
               IconButton(
                 tooltip: 'Hapus rekening',
                 onPressed: () => deleteRekening(item),
-                icon: const Icon(
-                  Icons.delete_outline,
-                  color: red,
-                  size: 20,
-                ),
+                icon: const Icon(Icons.delete_outline, color: red, size: 20),
               ),
             ],
           ),
@@ -550,11 +408,7 @@ class _RekeningScreenState extends State<RekeningScreen> {
               ),
             ),
             const SizedBox(height: 15),
-            text(
-              'Belum Ada Rekening Bank',
-              15,
-              weight: FontWeight.bold,
-            ),
+            text('Belum Ada Rekening Bank', 15, weight: FontWeight.bold),
             const SizedBox(height: 6),
             text(
               'Tambahkan rekening bank untuk mendukung transaksi usaha.',
@@ -594,10 +448,7 @@ class _RekeningScreenState extends State<RekeningScreen> {
           children: [
             const Text(
               'Rekening Bank',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             ),
             Text(
               'Kelola rekening bank UMKM Ayam Jagal.',
@@ -632,127 +483,105 @@ class _RekeningScreenState extends State<RekeningScreen> {
 
       // Konten utama halaman rekening.
       body: loading
-          ? const Center(
-              child: CircularProgressIndicator(color: red),
-            )
+          ? const Center(child: CircularProgressIndicator(color: red))
           : error != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.cloud_off_outlined,
-                          color: muted,
-                          size: 42,
-                        ),
-                        const SizedBox(height: 12),
-                        text(
-                          'Gagal Memuat Rekening',
-                          15,
-                          weight: FontWeight.bold,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          error!,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: muted,
-                          ),
-                        ),
-                        const SizedBox(height: 15),
-                        ElevatedButton.icon(
-                          onPressed: loadData,
-                          icon: const Icon(Icons.refresh),
-                          label: const Text('Coba Lagi'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: red,
-                            foregroundColor: Colors.white,
-                          ),
-                        ),
-                      ],
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.cloud_off_outlined,
+                      color: muted,
+                      size: 42,
                     ),
-                  ),
-                )
-              : RefreshIndicator(
-                  onRefresh: loadData,
-                  color: red,
-                  child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 100),
-                    children: [
-                      text(
-                        'Daftar Rekening',
-                        19,
-                        weight: FontWeight.bold,
+                    const SizedBox(height: 12),
+                    text('Gagal Memuat Rekening', 15, weight: FontWeight.bold),
+                    const SizedBox(height: 8),
+                    Text(
+                      error!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 11, color: muted),
+                    ),
+                    const SizedBox(height: 15),
+                    ElevatedButton.icon(
+                      onPressed: loadData,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Coba Lagi'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: red,
+                        foregroundColor: Colors.white,
                       ),
-                      const SizedBox(height: 5),
-                      text(
-                        'Informasi rekening bank yang digunakan dalam transaksi.',
-                        11,
-                        color: muted,
-                      ),
-                      const SizedBox(height: 17),
-
-                      if (rekening.isEmpty)
-                        SizedBox(
-                          height: 350,
-                          child: emptyState(),
-                        )
-                      else ...[
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: border),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFEE4E2),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Icon(
-                                  Icons.account_balance_outlined,
-                                  color: red,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    text(
-                                      'Total Rekening',
-                                      11,
-                                      color: muted,
-                                    ),
-                                    const SizedBox(height: 4),
-                                    text(
-                                      rekening.length.toString(),
-                                      19,
-                                      weight: FontWeight.bold,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        for (final rekeningItem in rekening)
-                          rekeningCard(
-                            Map<String, dynamic>.from(rekeningItem),
-                          ),
-                      ],
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: loadData,
+              color: red,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 100),
+                children: [
+                  text('Daftar Rekening', 19, weight: FontWeight.bold),
+                  const SizedBox(height: 5),
+                  text(
+                    'Informasi rekening bank yang digunakan dalam transaksi.',
+                    11,
+                    color: muted,
+                  ),
+                  const SizedBox(height: 17),
+
+                  if (rekening.isEmpty)
+                    SizedBox(height: 350, child: emptyState())
+                  else ...[
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: border),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFEE4E2),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(
+                              Icons.account_balance_outlined,
+                              color: red,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                text('Total Rekening', 11, color: muted),
+                                const SizedBox(height: 4),
+                                text(
+                                  rekening.length.toString(),
+                                  19,
+                                  weight: FontWeight.bold,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    for (final rekeningItem in rekening)
+                      rekeningCard(Map<String, dynamic>.from(rekeningItem)),
+                  ],
+                ],
+              ),
+            ),
 
       // Navigasi utama aplikasi.
       bottomNavigationBar: NavigationBar(
@@ -770,6 +599,149 @@ class _RekeningScreenState extends State<RekeningScreen> {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _FormRekeningDialog extends StatefulWidget {
+  final Map<String, dynamic>? item;
+
+  const _FormRekeningDialog({this.item});
+
+  @override
+  State<_FormRekeningDialog> createState() => _FormRekeningDialogState();
+}
+
+class _FormRekeningDialogState extends State<_FormRekeningDialog> {
+  final formKey = GlobalKey<FormState>();
+
+  late final TextEditingController bank;
+  late final TextEditingController nomor;
+  late final TextEditingController nama;
+
+  static const red = Color(0xFFCC0000);
+  static const muted = Color(0xFF667085);
+  static const border = Color(0xFFEAECF0);
+  static const background = Color(0xFFF8F9FA);
+
+  @override
+  void initState() {
+    super.initState();
+
+    bank = TextEditingController(
+      text: widget.item?['nama_bank']?.toString() ?? '',
+    );
+    nomor = TextEditingController(
+      text: widget.item?['nomor_rekening']?.toString() ?? '',
+    );
+    nama = TextEditingController(
+      text: widget.item?['atas_nama']?.toString() ?? '',
+    );
+  }
+
+  @override
+  void dispose() {
+    bank.dispose();
+    nomor.dispose();
+    nama.dispose();
+    super.dispose();
+  }
+
+  InputDecoration inputDecoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon, size: 20),
+      filled: true,
+      fillColor: background,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: border),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: red),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      title: Text(
+        widget.item == null ? 'Tambah Rekening' : 'Edit Rekening',
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+      ),
+      content: Form(
+        key: formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: bank,
+                decoration: inputDecoration(
+                  'Nama Bank',
+                  Icons.account_balance_outlined,
+                ),
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? 'Nama bank wajib diisi'
+                    : null,
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: nomor,
+                keyboardType: TextInputType.number,
+                decoration: inputDecoration(
+                  'Nomor Rekening',
+                  Icons.credit_card_outlined,
+                ),
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? 'Nomor rekening wajib diisi'
+                    : null,
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: nama,
+                decoration: inputDecoration('Atas Nama', Icons.person_outline),
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? 'Nama pemilik wajib diisi'
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal', style: TextStyle(color: muted)),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            if (!formKey.currentState!.validate()) return;
+
+            Navigator.pop(context, {
+              'nama_bank': bank.text.trim(),
+              'nomor_rekening': nomor.text.trim(),
+              'atas_nama': nama.text.trim(),
+            });
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: red,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(9),
+            ),
+          ),
+          child: const Text('Simpan'),
+        ),
+      ],
     );
   }
 }
