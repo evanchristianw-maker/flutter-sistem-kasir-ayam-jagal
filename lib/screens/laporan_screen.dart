@@ -296,28 +296,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
-      appBar: AppBar(
-        toolbarHeight: 62,
-        backgroundColor: red,
-        foregroundColor: Colors.white,
-        automaticallyImplyLeading: false,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            t(
-              'Laporan Penjualan',
-              16,
-              color: Colors.white,
-              weight: FontWeight.bold,
-            ),
-            t(
-              'Ringkasan hasil penjualan Ayam Jagal.',
-              10,
-              color: Colors.white70,
-            ),
-          ],
-        ),
-      ),
+      appBar: null,
       body: SafeArea(
         child: FutureBuilder<Map<String, dynamic>>(
           future: data,
@@ -433,20 +412,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
           },
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 2,
-        backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFFEE4E2),
-        onDestinationSelected: navigateToTab,
-        destinations: [
-          for (final e in tabs)
-            NavigationDestination(
-              icon: Icon(e.$1),
-              selectedIcon: Icon(e.$2, color: red),
-              label: e.$3,
-            ),
-        ],
-      ),
+      bottomNavigationBar: null,
     );
   }
 }

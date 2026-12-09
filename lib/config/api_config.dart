@@ -1,4 +1,4 @@
-﻿class ApiConfig {
+class ApiConfig {
   ApiConfig._();
 
   static const String baseUrl = String.fromEnvironment(
@@ -12,7 +12,7 @@
   static String get user => '$baseUrl/user';
   static String get logout => '$baseUrl/logout';
   static String get menu => '$baseUrl/menu';
+  static String get adminMenus => '$baseUrl/admin/menus';
   static String get rekeningBank => '$baseUrl/rekening-bank';
   static String get transaksi => '$baseUrl/transaksi';
 }
-

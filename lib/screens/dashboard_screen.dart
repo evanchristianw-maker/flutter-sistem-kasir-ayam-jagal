@@ -5,6 +5,7 @@ import '../models/user_model.dart';
 import '../services/auth_service.dart';
 import '../services/dashboard_service.dart';
 import 'laporan_screen.dart';
+import 'kelola_menu_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final UserModel user;
@@ -23,6 +24,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   final service = DashboardService();
   late Future<Map<String, dynamic>> data;
+
+  // Menyimpan tab aktif pada navigasi bawah.
+  int selectedIndex = 0;
 
   static const tabs = [
     (Icons.home_outlined, Icons.home, 'Dashboard'),
@@ -266,20 +270,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ],
   );
 
-  // Navigasi antarhalaman.
+  // Mengatur perpindahan antarhalaman melalui satu navigasi utama.
   void navigateToTab(int index) {
-    if (index == 0) return;
+    // Dashboard, Menu, dan Penjualan merupakan tab utama.
+    if (index >= 0 && index <= 2) {
+      if (selectedIndex == index) return;
 
-    if (index == 2) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => LaporanScreen(user: widget.user),
-        ),
-      );
+      setState(() {
+        selectedIndex = index;
+      });
       return;
     }
 
+    // Tab lain belum tersedia.
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Halaman ${tabs[index].$3} belum tersedia')),
     );
@@ -335,114 +338,125 @@ class _DashboardScreenState extends State<DashboardScreen> {
         actions: [profileMenu(), const SizedBox(width: 8)],
       ),
       body: SafeArea(
-        child: FutureBuilder<Map<String, dynamic>>(
-          future: data,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator(color: red));
-            }
+        child: selectedIndex == 1
+            ? KelolaMenuScreen(user: widget.user)
+            : selectedIndex == 2
+            ? LaporanScreen(user: widget.user)
+            : FutureBuilder<Map<String, dynamic>>(
+                future: data,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(color: red),
+                    );
+                  }
 
-            if (snapshot.hasError) {
-              return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.cloud_off_outlined,
-                      size: 40,
-                      color: muted,
-                    ),
-                    const SizedBox(height: 10),
-                    const Text('Gagal memuat dashboard.'),
-                    const SizedBox(height: 10),
-                    ElevatedButton(
-                      onPressed: refresh,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: red,
-                        foregroundColor: Colors.white,
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.cloud_off_outlined,
+                            size: 40,
+                            color: muted,
+                          ),
+                          const SizedBox(height: 10),
+                          const Text('Gagal memuat dashboard.'),
+                          const SizedBox(height: 10),
+                          ElevatedButton(
+                            onPressed: refresh,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: red,
+                              foregroundColor: Colors.white,
+                            ),
+                            child: const Text('Coba Lagi'),
+                          ),
+                        ],
                       ),
-                      child: const Text('Coba Lagi'),
-                    ),
-                  ],
-                ),
-              );
-            }
+                    );
+                  }
 
-            if (!snapshot.hasData) {
-              return const Center(child: Text('Data dashboard kosong.'));
-            }
+                  if (!snapshot.hasData) {
+                    return const Center(child: Text('Data dashboard kosong.'));
+                  }
 
-            final result = snapshot.data!;
-            final summaryData = result['summary'] as Map<String, dynamic>;
-            final sales = (result['sales_chart'] as List?) ?? [];
-            final transactions = (result['recent_transactions'] as List?) ?? [];
+                  final result = snapshot.data!;
+                  final summaryData = result['summary'] as Map<String, dynamic>;
+                  final sales = (result['sales_chart'] as List?) ?? [];
+                  final transactions =
+                      (result['recent_transactions'] as List?) ?? [];
 
-            return RefreshIndicator(
-              onRefresh: refresh,
-              color: red,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                  return RefreshIndicator(
+                    onRefresh: refresh,
+                    color: red,
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              t('Dashboard Admin', 20, w: FontWeight.bold),
-                              t(
-                                'Pantau aktivitas penjualan Ayam Jagal.',
-                                11,
-                                color: muted,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    t(
+                                      'Dashboard Admin',
+                                      20,
+                                      w: FontWeight.bold,
+                                    ),
+                                    t(
+                                      'Pantau aktivitas penjualan Ayam Jagal.',
+                                      11,
+                                      color: muted,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (w > 620) t(date, 11, color: muted),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              summary(
+                                'Total Penjualan',
+                                rupiah(summaryData['total_sales']),
+                                Icons.account_balance_wallet_outlined,
+                                red,
+                                const Color(0xFFFEE4E2),
+                              ),
+                              const SizedBox(width: 10),
+                              summary(
+                                'Transaksi',
+                                '${summaryData['transaction_count'] ?? 0}',
+                                Icons.receipt_long_outlined,
+                                const Color(0xFFD97706),
+                                const Color(0xFFFEF3C7),
                               ),
                             ],
                           ),
-                        ),
-                        if (w > 620) t(date, 11, color: muted),
-                      ],
+                          section(
+                            'Grafik Penjualan',
+                            'Data penjualan berdasarkan tanggal transaksi.',
+                            chart(sales),
+                          ),
+                          section(
+                            'Riwayat Transaksi',
+                            'Aktivitas transaksi terbaru.',
+                            history(transactions),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        summary(
-                          'Total Penjualan',
-                          rupiah(summaryData['total_sales']),
-                          Icons.account_balance_wallet_outlined,
-                          red,
-                          const Color(0xFFFEE4E2),
-                        ),
-                        const SizedBox(width: 10),
-                        summary(
-                          'Transaksi',
-                          '${summaryData['transaction_count'] ?? 0}',
-                          Icons.receipt_long_outlined,
-                          const Color(0xFFD97706),
-                          const Color(0xFFFEF3C7),
-                        ),
-                      ],
-                    ),
-                    section(
-                      'Grafik Penjualan',
-                      'Data penjualan berdasarkan tanggal transaksi.',
-                      chart(sales),
-                    ),
-                    section(
-                      'Riwayat Transaksi',
-                      'Aktivitas transaksi terbaru.',
-                      history(transactions),
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
-            );
-          },
-        ),
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
+        selectedIndex: selectedIndex,
         backgroundColor: Colors.white,
         indicatorColor: const Color(0xFFFEE4E2),
         onDestinationSelected: navigateToTab,
