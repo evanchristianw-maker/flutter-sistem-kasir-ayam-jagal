@@ -11,5 +11,8 @@
   static String get login => '$baseUrl/login';
   static String get user => '$baseUrl/user';
   static String get logout => '$baseUrl/logout';
+  static String get menu => '$baseUrl/menu';
+  static String get rekeningBank => '$baseUrl/rekening-bank';
+  static String get transaksi => '$baseUrl/transaksi';
 }
 
