@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/app_routes.dart';
@@ -336,25 +336,28 @@ class _LoginScreenState extends State<LoginScreen> {
 
                               const SizedBox(height: 10),
 
-                              // Checkbox untuk mengingat username.
-                              CheckboxListTile(
-                                value: _rememberMe,
-                                onChanged: _isLoadingLogin
-                                    ? null
-                                    : (value) {
-                                        setState(() {
-                                          _rememberMe = value ?? false;
-                                        });
-                                      },
-                                contentPadding: EdgeInsets.zero,
-                                controlAffinity:
-                                    ListTileControlAffinity.leading,
-                                dense: true,
-                                activeColor: _primaryRed,
-                                title: const Text(
-                                  'Ingat saya',
-                                  style: TextStyle(fontSize: 12),
-                                ),
+                              // Checkbox untuk mengingat username tanpa ListTile.
+                              Row(
+                                children: [
+                                  // Mengatur kondisi checkbox Ingat Saya.
+                                  Checkbox(
+                                    value: _rememberMe,
+                                    activeColor: _primaryRed,
+                                    onChanged: _isLoadingLogin
+                                        ? null
+                                        : (value) {
+                                            setState(() {
+                                              _rememberMe = value ?? false;
+                                            });
+                                          },
+                                  ),
+
+                                  // Menampilkan label checkbox.
+                                  const Text(
+                                    'Ingat saya',
+                                    style: TextStyle(fontSize: 12),
+                                  ),
+                                ],
                               ),
 
                               const SizedBox(height: 16),
@@ -417,3 +420,4 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
+
